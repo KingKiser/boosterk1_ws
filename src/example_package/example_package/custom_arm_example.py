@@ -1,31 +1,36 @@
 import signal #신호 
-import threading #멀티 스레드의 의의 : 통신 모드 바꾸는게 아예 스레드 분기
+import threading 
 import time #
 
 import numpy as np #
 import rclpy
 from rclpy.node import Node
-from rclpy.qos import QoSProfile, ReliabilityPolicy
+from rclpy.qos import QoSProfile, ReliabilityPolicy 
+from rclpy.callback_groups import ReentrantCallbackGroup 
+from rclpy.executors import MultiThreadedExecutor
 
-from booster_interface.msg import LowState, LowCmd, MotorCmd #우리 패키지 인터페이스
+from booster_interface.msg import LowState, LowCmd, MotorCmd 
 from booster_robotics_sdk_python import (
     B1LocoClient,
     ChannelFactory,
     RobotMode,
 )
 
-from example_package import change as G #조인트 각도 어떻게 설정 
+from example_package import change as G 
 
-N = 22
-DDS_WAIT = 3.0
-RPC_RETRY = 5
-RPC_INTERVAL = 1.0
+N = 22 
+DDS_WAIT = 3.0 
+RPC_RETRY = 5 
+RPC_INTERVAL = 1.0 #
 
 
 class AmrSamplePub(Node):
 
     def __init__(self):
         super().__init__("amr_sample_pub")
+
+        self.callback_group = ReentrantCallbackGroup() #멀티스레드 라이브러리 사용
+        #콜백함수를 비동기로 쓰기 위한 멀티스레드 선언
 
         pub_qos = QoSProfile(
             depth=1,
@@ -37,16 +42,17 @@ class AmrSamplePub(Node):
         )
 
         self.pub = self.create_publisher(
-            LowCmd, "joint_ctrl", pub_qos #토픽 날려서 팔 각도 조절 0번 부터 21 까지 다보냄 
+            LowCmd, "joint_ctrl", pub_qos  
         )
-        self.sub = self.create_subscription(
-            LowState, "low_state", self.receive, sub_qos #피드백 루프 서브스크라이버 
+        self.sub = self.create_subscription( 
+            LowState, "low_state", self.receive, sub_qos, 
+            callback_group=self.callback_group 
         )
 
-        self.recent = {} #피드백 루프 저장
+        self.recent = {} 
         self.cmd = LowCmd()
         self.cmd.cmd_type = LowCmd.CMD_TYPE_SERIAL #값 1
-        self.cmd.motor_cmd = [MotorCmd() for _ in range(N)] #조인트 배열
+        self.cmd.motor_cmd = [MotorCmd() for _ in range(N)] 
 
     def receive(self, msg):
         q = np.array(
@@ -75,7 +81,7 @@ def get_mode_retry(client, stop, Node, attempts=RPC_RETRY):
             raise RuntimeError("사용자 정지")
 
         try:
-            mode = client.GetMode().mode
+            mode = client.GetMode().mode 
             Node.get_logger().info(f"[RPC] GetMode 성공: {mode}")
             return mode
         except RuntimeError as e:
@@ -138,15 +144,16 @@ def wait_until(stop, deadline):
 
 
 def main():
-    stop = threading.Event()
-
+    stop = threading.Event() #멀티스레드 사용
+    #모드 바꾸는데 스레드 따로 할당해줘야 함
     signal.signal(
         signal.SIGINT,
         lambda *_: stop.set()
     )
     rclpy.init()
     node = AmrSamplePub()
-    
+
+    executor = MultiThreadedExecutor(num_threads=2) 
     spin_thread = None
     client = None
     custom_mode_entered = False
@@ -177,10 +184,10 @@ def main():
             raise RuntimeError(
                 f"시작 모드가 Walking이 아님: {current}"
             )
-
-        spin_thread = threading.Thread( #나중에 ros 스레드로 바꿀것
-            target=rclpy.spin,
-            args=(node,),
+        
+        executor.add_node(node)
+        spin_thread = threading.Thread( 
+            target=executor.spin,
             daemon=False
         )
         spin_thread.start()
@@ -292,15 +299,18 @@ def main():
                     "[CRITICAL] 로봇 상태를 직접 확인해야 함",
                 )
 
-        # ROS 2 종료
-        if rclpy.ok():
-            rclpy.shutdown()
-
+        #if spin_thread is not None:
+         #   spin_thread.join(timeout=3.0)
+        executor.shutdown()
         if spin_thread is not None:
             spin_thread.join(timeout=3.0)
 
-        if node is not None:
-            node.destroy_node()
+        executor.remove_node(node)
+        node.destroy_node()
+
+        if rclpy.ok():
+            rclpy.shutdown()
+
 
 
 if __name__ == "__main__":
