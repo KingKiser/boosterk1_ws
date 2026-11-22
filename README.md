@@ -122,8 +122,9 @@ pkill -f _ros2_daemon
 - 이후에 빌드 후 실행하시면 됩니다
 
 ```bash
+#인터페이스 패키지는 반드시 symlink 빌드
 cd boosterk1_ws
-colcon build --symlink-install
+colcon build --symlink-install --packages-select booster_interface
 source install/setup.bash
 ```
 ## 휴머노이드 로봇의 모드 변경  
@@ -145,7 +146,8 @@ ros2 service call /booster_rpc_service booster_interface/srv/RpcService \
 
 
 - 인터페이스는 symlink 빌드를 해야 해당 인터페이스 사양에 맞게 로봇을 부위별로 움직이는 것이 가능합니다
-- 이후 다른 패키지는 colcon build --packages-select <패키지 명> 으로 빌드하시는 걸 추천드립니다
+- 이후 다른 패키지는 colcon build 를 하시면 됩니다
+- 하지만 여러분의 시간을 위해 colcon build --packages-select <패키지 명> 으로 필요 패키지만 빌드하는걸 추천드립니다
 
 - 예
 
