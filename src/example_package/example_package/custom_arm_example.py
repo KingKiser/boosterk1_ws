@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import signal #신호 
 import threading 
 import time #

@@ -60,7 +60,7 @@ int CustomArmExample::run()
     // 1. RPC 연결 및 시작 모드 확인. Walking 상태에서만 동작을 시작한다.
     wait_for([this] {return rpc_->service_is_ready();}, 5s, false,
       "booster_rpc_service unavailable");
-    change_mode(kCustom, false);
+    change_mode(kWalking, false);
     if (get_mode(false) != kWalking) {
       throw std::runtime_error("Start mode must be Walking");
     }
@@ -74,6 +74,7 @@ int CustomArmExample::run()
     RCLCPP_INFO(get_logger(), "[READY] State received; command subscribers=%zu",
       publisher_->get_subscription_count());
     // 3. Custom 진입 전에 현재 자세를 목표로 한 번 전송한다.
+    change_mode(kCustom, false);
     publish(start_angles);
     pause(100ms, false);
 
