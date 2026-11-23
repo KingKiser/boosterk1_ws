@@ -7,9 +7,20 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
+find_package(booster_interface REQUIRED)
+find_package(ament_cmake_python REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
+
+ament_python_install_package(${PROJECT_NAME})
+
+install(
+  PROGRAMS
+  k1_simulate/k1_joint_bridge.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME k1_joint_bridge
+)
 
 install(
   DIRECTORY
