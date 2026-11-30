@@ -10,8 +10,8 @@
 
 ## 반드시 sdk를 먼저 설치해주세요 [https://github.com/BoosterRobotics/booster_robotics_sdk](https://github.com/BoosterRobotics/booster_robotics_sdk)
 
-**Version:** v3  
-**Last Updated:** 2026.11.02  
+**Version:** v4  
+**Last Updated:** 2026.11.30  
 **Author:** 박승휘
 
 ---
