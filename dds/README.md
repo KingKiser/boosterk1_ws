@@ -52,3 +52,10 @@ unset ROS_LOCALHOST_ONLY
 ros2 daemon stop
 pkill -f _ros2_daemon
 ```
+
+참고로 이 역시 공식에선 안내해주지 않는다  
+~공식 주제 뭘 알아?~
+
+<img src="../images/aris.jpeg" width="250">  
+
+<img src="../images/molu.png" width="250">
