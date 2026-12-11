@@ -10,8 +10,8 @@
 
 ## 반드시 sdk를 먼저 설치해주세요 [https://github.com/BoosterRobotics/booster_robotics_sdk](https://github.com/BoosterRobotics/booster_robotics_sdk)
 
-**Version:** v4  
-**Last Updated:** 2026.11.30  
+**Version:** v5  
+**Last Updated:** 2026.12.11  
 **Author:** 박승휘
 
 ---
@@ -256,6 +256,7 @@ booster_interface/srv/RpcService \
 ## 📖 Notes
 
 - 현재 예제는 부스터로보틱스에서 준 예제 + 새로 개발한 예제를 포함하고 있습니다(키보드 동작)
+- 다중 제어에 관한 설명은 dds 폴더의 README를 참고해주세요 [`dds/README.md`](./dds/README.md)
 - 로봇 구매 대여 관련 연락은 탑로보틱스를 통해 부탁 드립니다(053-384-3023) [링크](https://toprobotics.co.kr/)
 
 <img src="images/toprobotics.png" width="200"> 
