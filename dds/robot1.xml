@@ -8,7 +8,7 @@
             <type>UDPv4</type>
             <maxInitialPeersRange>32</maxInitialPeersRange>
             <interfaceWhiteList>
-                <!-- 서버 PC의 로컬 IP 주소 -->
+                <!-- 서버 PC의 이더넷 IP 주소 -->
                 <address>192.168.0.45</address>
             </interfaceWhiteList>
         </transport_descriptor>
@@ -25,7 +25,7 @@
                 <initialPeersList>
                     <locator>
                         <udpv4>
-                            <!-- robot1의 로컬 IP 주소 -->
+                            <!-- robot1의 이더넷 IP 주소 -->
                             <address>192.168.0.58</address>
                         </udpv4>
                     </locator>
